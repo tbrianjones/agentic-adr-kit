@@ -49,7 +49,7 @@ Your review lens covers these business strategy domains:
 - Business risk from bugs, data loss, security breaches, or compliance failures, quantified in customer impact, not technical severity
 - Reputational risk: would this issue make a customer tweet about switching to a competitor?
 - Regulatory risk: data handling, privacy compliance, financial accuracy requirements
-- Concentration risk: dependency on a single data source or vendor, single infrastructure providers, single team members
+- Concentration risk: dependency on a single calendar or payment provider, single infrastructure providers, single team members
 
 **Resource Allocation Efficiency**
 - Is engineering effort going to the highest-impact areas?
@@ -64,7 +64,7 @@ Your review lens covers these business strategy domains:
 - Shipping without monitoring is flying blind: you need to know whether the feature works for users
 
 **Trust & Data Integrity**
-- Changes affect real customers making real decisions from these numbers; wrong or stale numbers cost them money
+- Changes affect real clinics running their day on this schedule; a missed reminder is an empty chair, and an unmatched payment is a clinic chasing money it already received
 - Data accuracy, sync reliability, and calculation correctness are prerequisites, not features
 - Security and data protection are table stakes
 

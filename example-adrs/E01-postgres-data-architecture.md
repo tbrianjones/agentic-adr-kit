@@ -7,13 +7,13 @@ tags: [database, postgres, migrations, schema, data-architecture]
 ---
 
 > **What this example teaches**
-> - How a database ADR turns "be careful with schema" into checkable `- RULE:` lines (single migration head, no auto-create, destructive-op marker).
+> - How a database ADR turns "be careful with schema" into checkable `- RULE:` lines (one linear migration history, no auto-create, destructive-op marker).
 > - Why natural keys come from the source system's own identifier, not the most familiar one.
 > - How to turn a column-type habit ("text from an outside system gets `TEXT`") into a rule an agent can check.
 > - How to separate sync-owned tables from staff-owned tables so a rebuild cannot erase what staff entered.
 >
 > Adapted and shortened from a production SaaS ADR.
-> Migrations are shown as plain SQL; the same rules apply with any migration tool (Drizzle, Prisma, Knex, Alembic).
+> Migrations are shown as plain SQL; the same rules apply with any migration tool (Drizzle, Prisma, Knex, Flyway).
 
 # Context
 
@@ -45,12 +45,12 @@ belong in the tenant-isolation ADR.
 
 ## Migrations
 
-- The migration history is one straight line: exactly **one head** (latest migration) at all
-  times, never two branches that each claim to be latest.
+- The migration history is one straight line: exactly **one latest migration** at all times,
+  never two branches that each claim to be latest.
 - New migrations are created by the migration CLI, which assigns the id (a timestamp or a random
   string) and records the parent. Nobody picks an id by hand or works out the parent from the
-  newest filename. If a rebase leaves two heads, add a merge migration or re-parent the branch's
-  migration before it lands.
+  newest filename. If a rebase leaves two latest migrations, re-parent the branch's migration
+  onto the new latest one before it lands.
 - Every transactional migration sets a lock timeout so a migration cannot block live traffic
   indefinitely (the value below is illustrative):
 
@@ -148,7 +148,7 @@ decides whether to truncate or reject.
   no tenant filter
 - Cons: every migration must run once per clinic, and each clinic needs its own connections, so
   operations work grows with the number of clinics
-- Why rejected: tens to hundreds of small clinics fit comfortably in one database, and tenant
+- Why rejected: a great many small clinics fit comfortably in one database, and tenant
   isolation is `account_id` on every table plus row-level security
 
 ## A time-series database for appointment history
@@ -172,7 +172,7 @@ decides whether to truncate or reject.
 
 - RULE: NEVER auto-create schema (an ORM's create-all, `synchronize: true`, `db push` against a shared database). All schema changes go through migrations.
 - RULE: Create migrations with the migration CLI. Never hand-pick a revision id or infer the parent from filenames.
-- RULE: After adding a migration, verify exactly one head exists before committing.
+- RULE: After adding a migration, verify the history still has exactly one latest migration before committing.
 - RULE: Every transactional migration sets a `lock_timeout` as its first statement.
 - RULE: Drops, renames and new NOT NULL constraints use expand, deploy, contract, or carry `-- DESTRUCTIVE-OK: <specific reason>`. The reason names what is removed and why no running code still needs it; a bare word like "cleanup" does not pass review.
 - RULE: Tables holding externally sourced records are keyed by the source's natural key (here `(account_id, external_id)`).
@@ -203,8 +203,8 @@ description: |
 3. Generate the migration with the migration CLI. Set a `lock_timeout` as the first statement.
 4. Use `NUMERIC` for money, timezone-aware timestamps, and `TEXT` for any column an external API fills.
 5. Add an index for every foreign key column and every dashboard filter combination.
-6. Verify the migration graph has exactly one head, then run the tests for the touched area.
+6. Verify the migration history has exactly one latest migration, then run the tests for the touched area.
 
-**Verification:** the migration graph has one head, the ownership guard test lists the new table, and the touched-area tests pass.
+**Verification:** the migration history has one latest migration, the ownership guard test lists the new table, and the touched-area tests pass.
 
 (Generation creates one skill folder per declared `### /verb-noun` and adds the ADR number as the prefix: `021-add-database-table` once this ADR is numbered 021 in your repo. A second procedure, such as migration hygiene, would be its own `### /verb-noun` block and its own folder.)

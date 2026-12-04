@@ -51,7 +51,7 @@ renumber in the ADR's frontmatter (`renumbered_from`, `renumbered_on`), in a
 ## Collision history
 
 <!-- Add a row whenever a collision is found and resolved. First column names the
-     number and both titles, for example "012 (Report Storage vs Reminder Scheduling)". -->
+     number and both titles, for example "012 (Payout File Storage vs Reminder Scheduling)". -->
 
 | Collision | Resolution | Date | Note |
 |---|---|---|---|

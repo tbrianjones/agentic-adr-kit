@@ -10,8 +10,8 @@ depends_on: []
 > Starter ADR. On install, your agent proposes it, renumbers it from docs/adr/REGISTRY.md, rewrites the Stack profile and any rule that does not match your repo, sets status Proposed, and asks you to accept it.
 >
 > Customize:
-> - Your cloud alarm service, notification topics and alerting channel.
-> - The severity topics (for example patient-facing, money, access).
+> - Your alarm service, notification routes and alerting channel.
+> - The severity routes (for example patient-facing, money, access).
 > - Your naming convention for alarms and metrics, and where alarms are defined in infrastructure code.
 > - Any illustrative threshold below: replace with your own once you have observed real frequency.
 
@@ -31,16 +31,16 @@ For example, suppose the SMS provider key expires on a Friday evening. Reminders
 
 # Decision
 
-Route structured log events and metrics through cloud alarms to a small set of severity topics, and from there to your alerting channel through one notifier. New alarms are dashboard-only by default.
+Route structured log events and metrics through alert rules to a small set of severity routes, and from there to your alerting channel through one notifier. New alarms are dashboard-only by default.
 
 ```
-structured logs -> metric filters -> alarms -> severity topic -> notifier -> alerting channel
-metrics/gauges  ------------------> alarms ---^
+structured logs -> log-based metrics -> alarms -> severity route -> notifier -> alerting channel
+metrics/gauges  ----------------------> alarms ---^
 ```
 
-## Severity topics
+## Severity routes
 
-| Topic | For |
+| Route | For |
 |---|---|
 | access | Login failures spiking, permission violations, unusual admin activity |
 | patient-facing | Booking API down or returning errors, reminders not sending, calendar changes not syncing, a non-empty dead-letter queue |
@@ -59,7 +59,7 @@ Demoting an alarm strips its notifications but leaves the alarm itself in place,
 - **Ask "is it still failing" with a value, not a count.** For that question, alarm on a value the system re-reports every time it checks, not on a count of events in a window. A count alarm goes green simply because the window emptied, whether or not anything was fixed.
 - **Missing data:** count-based alarms read missing data as healthy. A gauge reported only now and then may keep its last state through gaps, but only if a separate heartbeat alarm fires when its reporter stops sending. When the query behind a gauge fails, skip that data point; do not report a zero in its place.
 - **Treat absence as a failure.** Each scheduled job has an alarm that goes off if its completion record is missing from the expected window, with missing data counted as breaching.
-- **Watch for a killed process from outside it.** A process that is killed stops logging at that instant, so its own log can never report the kill. Read a source it does not write, such as the platform's task-state events.
+- **Watch for a killed process from outside it.** A process that is killed stops logging at that instant, so its own log can never report the kill. Read a source it does not write, such as the scheduler's or orchestrator's record of job exits.
 - **Separate the cases where the event is written, rather than adjusting thresholds.** When one event name covers both an expected case and a real fault (for example a calendar webhook refused because the clinic disconnected that calendar, versus one refused because its signature did not verify), give each case its own name and alarm only on the fault. If most occurrences come from one harmless cause, label the cause in the event itself and filter the alarm on that label.
 - **Flapping:** require several breaching periods within a window (for example 3 of 5 as a starting point; tune it) instead of raising the threshold.
 - **Evaluation speed:** alarms that notify someone decide quickly (for example 2 periods to start), informational ones take longer (for example 8 to start); adjust both from what you observe.
@@ -69,7 +69,7 @@ Demoting an alarm strips its notifications but leaves the alarm itself in place,
 - A test checks that each log-based alert rule matches an event name the code still emits, so CI fails if someone renames the event and forgets the rule.
 - When a rule pulls a number out of a log line, the code that writes that line must include the field.
 - Each rule states in a comment which log stream its event is written to. A rule pointed at the wrong stream never matches, so its metric stays flat and the alarm looks healthy for good.
-- Prove a new filter pattern against a real sample log line before shipping it; pattern syntax for booleans and nested fields is easy to get silently wrong.
+- Prove a new rule's match pattern against a real sample log line before shipping it; pattern syntax for booleans and nested fields is easy to get silently wrong.
 
 ## Notifier failure semantics
 
@@ -89,10 +89,10 @@ Best effort. The notifier never blocks or raises into application code (e.g. a h
 
 ## A paging and on-call service
 - Pros: rotations, escalation, mobile apps.
-- Cons: billed per seat every month, which is more than a small team without a rotation needs.
-- Why rejected: revisit when you have an on-call rotation.
+- Cons: billed per seat every month; the cost pays off once someone is on call.
+- Why rejected: start with the alerting channel and add paging when you set up an on-call rotation.
 
-## The cloud provider's built-in chat integration
+## A monitoring tool's stock chat integration
 - Pros: free, zero code.
 - Cons: the stock message format is hard to read and carries no triage hints or runbook link.
 - Why rejected: alerts without context are not actionable.
@@ -110,14 +110,14 @@ Best effort. The notifier never blocks or raises into application code (e.g. a h
 
 # Agent Rules
 
-- RULE: Every alarm routes through a severity topic, never directly to a channel
+- RULE: Every alarm routes through a severity route, never directly to a channel
 - RULE: New alarms are dashboard-only by default. Notifying the channel needs a written justification
 - RULE: Add both ALARM and OK actions. Suppress OK only for listed self-healing alarms in the notifier; NEVER suppress ALARM
 - RULE: To ask whether a condition is still failing, alarm on a value that is re-reported on every check, never on a count of events in a window
 - RULE: A sparse gauge alarm that holds state on missing data MUST have a heartbeat alarm for its emitter
 - RULE: A detector for a killed process reads a source the dead process does not write
 - RULE: Split an event at emit time instead of tuning a threshold to separate benign from real
-- RULE: Every metric filter is registered in the filter registry test, names its source log group in a comment, and is proven against a sample log line
+- RULE: Every log-based alert rule is registered in the alert-rules test, names the log stream it reads in a comment, and is proven against a sample log line
 - RULE: Demoting an alarm removes its notification actions, keeps the alarm, and documents the reason next to it in code
 - RULE: Alarm and metric names carry the environment name
 - RULE: Document threshold rationale in the alarm description; start sensitive in a non-production environment and tune from observed frequency
@@ -126,9 +126,9 @@ Best effort. The notifier never blocks or raises into application code (e.g. a h
 
 ### Stack profile (fill in for your stack)
 <!-- STACK PROFILE: replace these examples with your own. -->
-- Logs: e.g. structured JSON logs to your cloud provider's log service.
-- Alarms and topics: e.g. cloud metric alarms plus a notification topic per severity, defined in your infrastructure-as-code.
-- Notifier: e.g. a small serverless function formatting messages for your alerting channel.
+- Logs: e.g. structured JSON logs to your log platform.
+- Alarms and routes: e.g. your monitoring tool's alarms plus one notification route per severity, defined as code.
+- Notifier: e.g. a small function or service that formats messages for your alerting channel.
 - Registry test: e.g. `infrastructure/test/alert-rules.test.ts`.
 - Naming: e.g. `{env}.{service}.{signal}` such as `prod.reminders.send-failures`.
 - Dashboard: e.g. one dashboard per environment, alarm status widget in the first row.

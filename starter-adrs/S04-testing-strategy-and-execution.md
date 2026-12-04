@@ -135,7 +135,7 @@ Anything expected to run longer than a few minutes runs in the background with a
 
 ### Stack profile (fill in for your stack)
 <!-- STACK PROFILE: replace these examples with your own. -->
-- Backend tests: e.g. Vitest or Jest (Node/TypeScript), or pytest (Python), in `tests/` or `backend/tests/`.
+- Backend tests: e.g. Vitest or Jest, in `tests/` or next to the code as `*.test.ts`.
 - Frontend tests: e.g. Vitest + Testing Library; selection via `vitest related`.
 - Browser e2e: e.g. Playwright in `e2e/`, CI-only.
 - Test stack: e.g. `docker-compose.test.yml` with Postgres, started by `make test-env`.

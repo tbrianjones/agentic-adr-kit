@@ -30,7 +30,7 @@ Your review lens covers these financial domains:
 - Understanding unit economics requires cost attribution: which resources serve which features
 
 **Revenue Integrity (if you charge anyone)**
-- If the system bills customers or clients, billing bugs are silent revenue leaks; review that code with a dedicated billing reviewer
+- If the system bills customers or clients, billing bugs are silent revenue leaks; review that code with `domain-logic-reviewer` (money math and state transitions) and `security-auditor` (payment-provider webhooks and secrets)
 
 **Financial Calculation Correctness**
 - Invoices, payments, refunds, no-show fees, payment-processor fees: these numbers drive the user's decisions AND internal reporting
@@ -80,7 +80,7 @@ Your review lens covers these financial domains:
 - Financial calculations: one ADR or module defines the canonical formulas your business uses (for example billed revenue, collected revenue and no-show rate). Every screen and report uses it; nothing re-derives.
 - Pipeline cost: file and event volume, storage growth, and API call count per run. Batch where possible.
 - Environments: each environment you run has its own cost profile; a non-production environment should not cost like production.
-- If you charge anyone (subscriptions, client fees): billing code needs idempotency and webhook signature checks. Use a dedicated billing reviewer for depth.
+- If you charge anyone (subscriptions, client fees): billing code needs idempotency and webhook signature checks. For depth, add `domain-logic-reviewer` for money math and state transitions, and `security-auditor` for payment-provider webhooks and secrets.
 
 Cost-relevant places: the IaC folder (sizing, storage, scaling), the pipeline (compute time, storage, API calls), the data-source integrations (rate limits drive retry cost), and the API routes (request patterns drive load).
 

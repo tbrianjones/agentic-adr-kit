@@ -97,7 +97,7 @@ This reviewer applies if your infrastructure is code (Terraform, Pulumi, AWS CDK
 - Network: e.g. load balancer in public subnets, app in private subnets, managed Postgres in isolated subnets. Each security group admits only the tier in front of it.
 - Raw data storage: e.g. an object storage bucket for raw source files (such as payout files and calendar sync payloads) saved before any transform. Encryption, versioning, and a lifecycle policy to cheaper storage.
 - Database: encryption at rest, automated backups, deletion protection in production.
-- Monitoring: e.g. cloud alarms and metrics on API errors, database connections, and job failures, routed to wherever you will actually see them (email, your chat tool). Every log group has an explicit retention (e.g. 30 days dev, 90 to 365 days production).
+- Monitoring: e.g. cloud alarms and metrics on API errors, database connections, and job failures, routed to wherever you will actually see them (email, your chat tool). Every log group has an explicit retention (for example 14 days in development and one year in production; set yours from your compliance needs).
 
 ## Approach
 

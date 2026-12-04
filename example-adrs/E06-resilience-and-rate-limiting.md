@@ -13,7 +13,7 @@ tags: [resilience, retry, circuit-breaker, rate-limiting, testing]
 > - "One retry loop per layer": nested retries multiply into minutes of hammering.
 >
 > Adapted and shortened from a production SaaS ADR.
-> The examples use TypeScript; the same rules apply in Python or any language with a retry and circuit-breaker library.
+> The examples use TypeScript; the same rules apply in any language with a retry and circuit-breaker library.
 > All numbers below are illustrative. Use your vendor's published limits.
 
 # Context
@@ -56,8 +56,8 @@ of a run; a retry wrapped around a whole pagination loop re-fetches every good p
 A 429 says "slow down"; a used-up daily allowance says "not again until tomorrow". Retrying the
 second kind only burns the backoff budget, so the adapter reports it as a separate error kind,
 `QuotaExhaustedError`, carrying the time the allowance resets. The breaker ignores that kind, and
-the scheduler puts the job back in the queue for that time. For example, a payment processor may
-allow only a fixed number of dispute-file downloads per account per day.
+the scheduler puts the job back in the queue for that time. For example, a calendar provider may
+allow only a fixed number of API calls per connected calendar per day.
 
 ```ts
 class SdkCalendarAdapter extends CalendarPort {   // CalendarPort from E05; circuitName = "calendar"

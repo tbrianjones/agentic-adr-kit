@@ -155,7 +155,7 @@ Replaying the same raw file twice inserts nothing new: every row's `source_ref` 
 
 ### Stack profile (fill in for your stack)
 <!-- STACK PROFILE: replace these examples with your own. -->
-- Database: e.g. Postgres; table created by your migration tool (Drizzle, Prisma, Knex, Alembic).
+- Database: e.g. Postgres; table created by your migration tool (Drizzle, Prisma, Knex, Flyway).
 - Service seam: e.g. `updateFields(entityId, changes, actor)` in one service module per entity.
 - First tracked fields: e.g. the fields users edit most and the fields an import overwrites.
 - Upstream writer: e.g. the webhook handler and the API sync compare incoming values with stored ones before overwriting.

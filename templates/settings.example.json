@@ -61,6 +61,17 @@
       "Bash(git add *.pem *)",
       "Bash(git add *.key)",
       "Bash(git add *.key *)",
+      "Bash(git add .)",
+      "Bash(git add -A)",
+      "Bash(git add -A *)",
+      "Bash(git add --all)",
+      "Bash(git add --all *)",
+      "Bash(git add *.p12)",
+      "Bash(git add *.p12 *)",
+      "Bash(git add *.pfx)",
+      "Bash(git add *.pfx *)",
+      "Bash(git add *id_rsa*)",
+      "Bash(git add *id_ed25519*)",
       "Read(./.env)",
       "Read(./**/.env)",
       "Read(./.env.local)",
@@ -73,7 +84,15 @@
       "Read(./**/.env.production)",
       "Read(./**/.env.*.local)",
       "Read(./**/*.pem)",
-      "Read(./**/*.key)"
+      "Read(./**/*.key)",
+      "Read(./.env.test)",
+      "Read(./**/.env.test)",
+      "Read(./.envrc)",
+      "Read(./**/.envrc)",
+      "Read(./**/*.p12)",
+      "Read(./**/*.pfx)",
+      "Read(./**/id_rsa*)",
+      "Read(./**/id_ed25519*)"
     ]
   }
 }

@@ -13,7 +13,7 @@ Add a reviewer by dropping a new `{name}.md` here with frontmatter `name`, `desc
 | `cto` | Technology choices, build vs buy, scalability | New dependencies, new subsystems, architecture shifts |
 | `data-compliance-attorney` | Privacy law (including health privacy) and AI law, then provider terms; PII, retention, logging | Code touching patient and client PII, logs, data retention, AI features |
 | `data-pipeline-specialist` | ETL integrity, raw storage, sync state, dedup, validation | Feed ingestion, transforms, sync jobs |
-| `data-science-algorithm-specialist` | Generic statistics and ML review: leakage, validation, edge cases, seasonality, uncertainty | Any statistical, forecasting, or ML code |
+| `data-science-algorithm-specialist` | Statistics and ML review for appointment-demand forecasting, no-show prediction, reminder-timing experiments and payout anomaly detection: leakage, validation, edge cases, uncertainty | Any statistical, forecasting, prediction or ML code |
 | `devops-cicd-specialist` | CI workflows, deploy config, environment isolation | `.github/workflows/`, Dockerfiles, deploy scripts |
 | `domain-logic-reviewer` | Business-logic correctness vs the ADR: calculations, state machines, units, time zones, currency, idempotency, identifier mapping | Business calculations, status/state handling, money or date math |
 | `frontend-architect` | Component structure, Next.js patterns, data fetching, hydration | Frontend pages and components |
