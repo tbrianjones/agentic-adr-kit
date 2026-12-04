@@ -41,7 +41,8 @@ After that, start each new feature with `/plan-ideate`. Claude handles the rest.
 | `example-adrs/` | 7 example ADRs showing what good ones look like. Reference only | Both |
 | `templates/` | ADR, plan, root and area `AGENTS.md`, area `README.md` (installed to `docs/templates/`), plus the registry (to `docs/adr/`), `CLAUDE.md`, and `settings.example.json`, a starter deny list (see Guardrails) | Your agent |
 | `.claude/skills/` | 12 workflow skills: `plan-*`, `adr-*`, `docs-*`, `review-team`, `land`, `skill-author` | Your agent |
-| `.claude/agents/` | 9 helper agents for ADRs and docs, and 22 specialist reviewers in `team-members/` | Your agent |
+| `.claude/agents/` | 9 helper agents that write ADRs, plan and generate the agent docs, and check them | Your agent |
+| `.claude/agents/team-members/` | **A 22-member review team.** Specialists in architecture, security, APIs, frontend, performance, infrastructure, CI/CD, reliability, data pipelines, statistics, domain logic, compliance, UX, testing and docs, plus a CEO, CFO, CTO, product lead, your lead architect, and a contrarian who challenges everyone else's findings. `/review-team` picks the ones a change needs and runs them in parallel | Your agent |
 | `scripts/` | CI checks: ADR numbering and docs freshness | Your CI |
 | `LICENSE` | MIT license | You |
 
