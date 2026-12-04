@@ -58,7 +58,7 @@ Spawn up to 3 Explore sub-agents in parallel to gather:
 
 ### 2b. Pre-flight: Base Branch Health (optional, stack-specific)
 
-If your stack has a cheap check for a broken base branch (more than one migration head, lockfile out of sync with the manifest, CI red on the base branch via `gh run list --branch <base> --limit 1`), run it and surface any failure at the TOP of the Phase A summary. Advisory only.
+If your stack has a cheap check for a broken base branch (conflicting or out-of-order migrations, lockfile out of sync with the manifest, CI red on the base branch via `gh run list --branch <base> --limit 1`), run it and surface any failure at the TOP of the Phase A summary. Advisory only.
 
 ### 3. Present Summary
 
@@ -138,7 +138,7 @@ These are commonly missed during ideation but critical for the plan:
 5. **Data architecture.** If the feature stores data, classify each element:
    - **Pipeline data** (populated by an import or sync job, e.g. payout files from a payment processor or calendar sync payloads from a calendar provider API): belongs in pipeline tables that can be truncated and rebuilt from the stored raw files.
    - **User-generated data** (entered or configured by a person in the UI): belongs in user-data tables (settings, notes, manual overrides).
-   - **Mixed (user + pipeline fields in one table): RED FLAG.** If raw files are the source of truth for pipeline tables, those tables can be dropped and regenerated at any time. A user-entered field living there is lost on regeneration.
+   - **Mixed (user + pipeline fields in one table): RED FLAG.** If pipeline tables are re-derived from an outside source, a resync can overwrite them at any time. A user-entered field living there is lost on the next resync.
 
    If mixing is detected: explain the principle, suggest the pattern (user config in a separate table linked by natural key, e.g. `account_id + external_id`), and flag it in the Architecture Risk Assessment.
 6. **Logging and observability.** What business events should be logged? What failure conditions? Any personal data that must never reach a log line (customer names, addresses, emails, phone numbers)? Any new alarms?

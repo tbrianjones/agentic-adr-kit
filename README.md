@@ -1,18 +1,32 @@
-# Agentic ADR Kit
+# Decision-Driven Development
+
+**Agents run the whole build. Your architecture decisions run the agents.**
 
 TBJ · v1 · November 2026
 
-An ADR-driven, agent-first way to build software. You write down architectural decisions once,
-as ADRs, and AI agents follow them everywhere. The agent docs, the planning workflow and the
-review team are all built around those ADRs.
+This is the system behind a production SaaS that AI agents build almost entirely on their own:
+2M+ lines of code and tests, 45,000+ automated tests and 1,000+ merged pull requests in about a
+year.
+
+You write each architectural decision down once, as an ADR (Architecture Decision Record). The
+new part: every ADR ends in **Agent Rules**, short `RULE:` lines that state what an agent must
+always or never do. The rules load on their own in every folder they govern, every plan is
+checked against them, and every change is audited against them.
+
+So agents plan, build, test, review and open the pull request themselves, and they still build
+the system you designed. The more you decide, the more you can hand over. In a settled area of the
+codebase, give an agent a feature and trust it to finish.
+
+You keep two jobs: making the decisions, and owning production.
 
 ## Use it
 
 1. Read `GUIDE.pdf` (4 pages).
-2. Put this folder, named `agentic-adr-kit`, in your repo's root folder and open Claude Code in your repo.
+2. Put this folder, named `decision-driven-development`, in your repo's root folder and open
+   Claude Code in your repo.
 3. Give it this prompt:
 
-   > Read agentic-adr-kit/ADOPT.md and implement this standard and structure in my repo. Propose the plan first.
+   > Read decision-driven-development/ADOPT.md and implement this standard and structure in my repo. Propose the plan first.
 
 After that, start each new feature with `/plan-ideate`. Claude handles the rest.
 
@@ -25,11 +39,29 @@ After that, start each new feature with `/plan-ideate`. Claude handles the rest.
 | `core-adrs/` | The 4 ADRs that define this system, installed as your ADR-001 to 004 | Both |
 | `starter-adrs/` | 9 common engineering decisions your agent installs and rewrites for your repo: telemetry, analytics, monitoring, testing, CI/CD, Docker dev, data fixups, change log, security scanning | Your agent, with your approval |
 | `example-adrs/` | 7 example ADRs showing what good ones look like. Reference only | Both |
-| `templates/` | ADR, plan, root and area `AGENTS.md`, area `README.md` (installed to `docs/templates/`), plus the registry (to `docs/adr/`), `CLAUDE.md`, and `settings.example.json`, a starter deny list merged into `.claude/settings.json` with your yes. It blocks the common forms of force pushes, direct pushes to the production branch, pushes that name no branch or are written as `git -C`/`git -c`, skipping git hooks, `gh pr merge`, changing a PR's base or opening a PR that targets the production branch, and staging or reading common secret files in any folder (`.env.example` stays readable). It cannot catch the same action written another way (`bash -c`, a script, an alias), and `gh pr create` with no `--base` targets the default branch, so branch protection on your Git host is the real control, your default branch should be the integration branch (or `/land` always passes `--base`), and a pre-tool hook that resolves the real target branch is the next layer | Your agent |
+| `templates/` | ADR, plan, root and area `AGENTS.md`, area `README.md` (installed to `docs/templates/`), plus the registry (to `docs/adr/`), `CLAUDE.md`, and `settings.example.json`, a starter deny list (see Guardrails) | Your agent |
 | `.claude/skills/` | 12 workflow skills: `plan-*`, `adr-*`, `docs-*`, `review-team`, `land`, `skill-author` | Your agent |
 | `.claude/agents/` | 9 helper agents for ADRs and docs, and 22 specialist reviewers in `team-members/` | Your agent |
 | `scripts/` | CI checks: ADR numbering and docs freshness | Your CI |
 | `LICENSE` | MIT license | You |
+
+## Guardrails
+
+Agents never merge, and humans own production. `templates/settings.example.json` is a starter
+deny list that the install merges into `.claude/settings.json` with your yes. It blocks the
+common forms of:
+
+- force pushes, direct pushes to the production branch, and pushes that name no branch or are
+  written as `git -C` / `git -c`
+- skipping git hooks
+- `gh pr merge`, changing a PR's base, and opening a PR that targets the production branch
+- staging everything at once (`git add .` / `-A`), and staging or reading common secret files in
+  any folder (`.env.example` stays readable)
+
+A deny list cannot catch the same action written another way (`bash -c`, a script, an alias), and
+`gh pr create` with no `--base` targets your default branch. Branch protection on your Git host is
+the real control: make the integration branch your default (or have `/land` always pass
+`--base`), and add a pre-tool hook that resolves the real target branch as the next layer.
 
 ## License
 

@@ -1,4 +1,4 @@
-<title>Agentic ADR Kit</title>
+<title>Decision-Driven Development</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -123,20 +123,21 @@ tr.you td { background: var(--accent-soft); }
 
 <!-- PAGE 1 -->
 <section class="page">
-  <div class="folio"><span>Agentic ADR Kit · v1</span><span>1 / 4</span></div>
-  <h1>Agentic ADR Kit</h1>
+  <div class="folio"><span>Decision-Driven Development · v1</span><span>1 / 4</span></div>
+  <h1>Decision-Driven Development</h1>
+  <p class="lede"><b>Agents run the whole build. Your architecture decisions run the agents.</b></p>
   <p class="byline">TBJ · November 2026</p>
 
   <div class="install">
     <span class="eyebrow">All you need to do</span>
-    <p>Put this folder, named <code>agentic-adr-kit</code>, in your repo's root folder, open Claude Code in your repo, and give it this prompt:</p>
-    <div class="prompt">Read agentic-adr-kit/ADOPT.md and implement this standard and structure in my repo. Propose the plan first.</div>
+    <p>Put this folder, named <code>decision-driven-development</code>, in your repo's root folder, open Claude Code in your repo, and give it this prompt:</p>
+    <div class="prompt">Read decision-driven-development/ADOPT.md and implement this standard and structure in my repo. Propose the plan first.</div>
     <p class="small">Claude installs it, then runs it. Everything else in this guide is background: how the system works, why it is built this way, and what it takes to run at scale.</p>
   </div>
 
   <div class="origin">
     <h3>Where this came from</h3>
-    <p class="small">This kit is adapted from the development system behind a large, professional multi-tenant B2B SaaS application with a full agentic intelligence layer: agents that can run and operate the entire application for customers. AI agents also write nearly all of its code, and humans own production.</p>
+    <p class="small">Decision-Driven Development is adapted from the development system behind a large, professional multi-tenant B2B SaaS application with a full agentic intelligence layer: agents that can run and operate the entire application for customers. AI agents also write nearly all of its code, and humans own production.</p>
     <div class="stats">
       <div><b>2M+</b>lines of code and tests</div>
       <div><b>45,000+</b>automated tests</div>
@@ -145,7 +146,7 @@ tr.you td { background: var(--accent-soft); }
       <div><b>1,000+</b>merged pull requests</div>
       <div><b>~1 year</b>from first commit</div>
     </div>
-    <p class="small">At this size, nobody can hold every decision in their head. The system holds them, and agents follow them.</p>
+    <p class="small">At this size, nobody can hold every decision in their head. The system holds them as ADRs (Architecture Decision Records), each ending in rules that agents follow.</p>
   </div>
 
   <h2>The problem it solves</h2>
@@ -158,7 +159,7 @@ tr.you td { background: var(--accent-soft); }
 
 <!-- PAGE 2 -->
 <section class="page">
-  <div class="folio"><span>Agentic ADR Kit · v1</span><span>2 / 4</span></div>
+  <div class="folio"><span>Decision-Driven Development · v1</span><span>2 / 4</span></div>
   <h2>How it works</h2>
   <div class="diagram" role="img" aria-label="The loop: decide in an ADR, generate agent docs, plan, build and review, land, and return to the ADR when a decision changes.">
     <svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg">
@@ -237,7 +238,7 @@ tr.you td { background: var(--accent-soft); }
 
 <!-- PAGE 3 -->
 <section class="page">
-  <div class="folio"><span>Agentic ADR Kit · v1</span><span>3 / 4</span></div>
+  <div class="folio"><span>Decision-Driven Development · v1</span><span>3 / 4</span></div>
   <h2>What you actually run</h2>
   <p>You start almost everything with <code>/plan-ideate</code>. Claude calls the rest itself at the right moment: it hardens the plan before any code is written, runs the reviewers, writes the ADRs, and opens a PR for you to merge. You can call any skill by name. "Harden it" is a good habit before development starts.</p>
   <div class="tablewrap"><table class="group">
@@ -265,7 +266,7 @@ tr.you td { background: var(--accent-soft); }
 
 <!-- PAGE 4 -->
 <section class="page">
-  <div class="folio"><span>Agentic ADR Kit · v1</span><span>4 / 4</span></div>
+  <div class="folio"><span>Decision-Driven Development · v1</span><span>4 / 4</span></div>
   <div class="grid2">
     <div class="col">
       <h2>Where things live</h2>

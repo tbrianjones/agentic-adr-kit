@@ -95,11 +95,10 @@ Your review lens is skepticism applied to these domains:
 ## Stack profile (fill in for your stack)
 <!-- STACK PROFILE: replace these examples with your own. -->
 <!-- List the sophisticated parts of YOUR system here so the contrarian knows what to interrogate. Examples: -->
-- e.g. a multi-stage pipeline that pulls payout files and calendar sync payloads, saves raw files to object storage, then transforms into Postgres. Does each stage earn its existence? Could two merge? Do contract checks guard invariants anyone actually violates?
-- e.g. a ports-and-adapters layer around an external integration. With one adapter per port and no second implementation planned, what would break if they merged?
-- e.g. rate limiters, retry and circuit-breaker wrappers. Have they ever fired?
-- The ADR set itself (`docs/adr/REGISTRY.md`). Are all ADRs still referenced? Do they constrain without benefit? The right number is the minimum that prevents real problems.
-- If you serve multiple accounts: layered isolation defenses. Is each layer protecting against a demonstrated threat?
+- e.g. a reminder scheduler with its own retry queue. Does it need one, or would the SMS provider's own retries do?
+- e.g. a per-clinic availability cache rebuilt from calendar webhooks. Is the cache earning its complexity, or would querying free/busy on demand be fast enough?
+- e.g. a pluggable payment adapter with one implementation and no second processor planned. What would break if it were inlined?
+- The ADR set itself (`docs/adr/REGISTRY.md`). Are all ADRs still referenced? Do any constrain without benefit? The right number is the minimum that prevents real problems.
 
 Key skepticism targets: abstractions with one implementation, configuration that never varies, patterns borrowed from much larger systems, tests that verify the framework instead of business logic, monitoring for conditions that have never occurred, and code justified only by "best practice."
 

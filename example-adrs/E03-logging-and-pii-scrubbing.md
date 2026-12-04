@@ -14,7 +14,7 @@ tags: [logging, observability, pii, compliance]
 >
 > Adapted and shortened from a production SaaS ADR.
 > The examples use TypeScript and a JSON logger with a redaction hook; the same rules apply in
-> Python with any structured logging library.
+> any language with a structured logging library.
 
 # Context
 
@@ -26,7 +26,7 @@ numbers and addresses must never reach them. The calendar provider, payment proc
 provider add their own data-handling terms on top, but the law is the binding constraint. At the
 same time, debugging needs rich, searchable logs.
 
-The starting state: scattered `print` and `console.error` calls, no request correlation and no
+The starting state: scattered `console.log` and `console.error` calls, no request correlation and no
 consistent fields.
 
 # Decision Drivers
@@ -89,7 +89,7 @@ log.info("payout_file.import.ok", { source: src, rows: n, duration_ms: ms });   
 ## Request context hygiene
 
 Before doing anything else, the request middleware empties the per-request logging context. A
-worker thread serves many requests over its life, and context left over from the previous one
+long-lived worker serves many requests over its life, and context left over from the previous one
 would put its account and correlation ids on lines that belong to the current one.
 The middleware keeps a correlation id sent by the client only when it is short and contains
 nothing but printable characters; otherwise it generates a fresh one. A header value with a line
@@ -137,7 +137,7 @@ only in the columns the data model designates for them.
 
 - RULE: NEVER log patient PII (names, addresses, emails, phones) at any level, in any environment. <!-- CRITICAL -->
 - RULE: NEVER log secrets (passwords, tokens, API keys, session tokens). Any secret that turns up in a log is handled as a security incident.
-- RULE: Use the project logger factory only. Never `print()` / `console.log` in application code.
+- RULE: Use the project logger factory only. Never `console.log` or other raw console output in application code.
 - RULE: Get the logger at module level and log with named fields and lower-case, dot-separated event names (`payout_file.import.ok`, not "Importing file").
 - RULE: Before adding a new log field, add it to `LOGGABLE_FIELDS`. Unlisted fields are redacted.
 - RULE: A new kind of secret or PII goes into the key-name list and the value patterns in the same change.

@@ -130,7 +130,7 @@ The executing agent MUST complete ALL of these after implementation, in order:
 <!-- STACK PROFILE: replace these examples with your own. This is the ONLY copy: /plan-ideate and /plan-harden copy the relevant subsections from here into each plan. Each bullet should cite the ADR that owns it. -->
 
 **Database (if the feature touches the database)**
-- Schema changes go through your migration tool (Drizzle, Prisma, Knex, Alembic, ...). Never auto-create or auto-sync schema at app startup
+- Schema changes go through your migration tool (Drizzle, Prisma, Knex, Flyway, ...). Never auto-create or auto-sync schema at app startup
 - Every query binds request-derived values as parameters. Never interpolate or concatenate into SQL text
 - If you store data for more than one account, every table carries its owner key (for example `account_id`) and every query filters by it
 - Use natural keys where they exist (for example `account_id` + `external_id`)
@@ -161,7 +161,7 @@ The executing agent MUST complete ALL of these after implementation, in order:
 - Deploys go through CI (for example GitHub Actions), not from a laptop
 
 **Logging (every feature with backend changes)**
-- Structured logging only; never `console.log` or `print` in committed code; never log customer PII (names, addresses, emails, phone numbers)
+- Structured logging only; never raw console output (`console.log` and the like) in committed code; never log customer PII (names, addresses, emails, phone numbers)
 - Carry a correlation or request id on every log line
 - Log business events at INFO, failure conditions at ERROR, with stable event names
 

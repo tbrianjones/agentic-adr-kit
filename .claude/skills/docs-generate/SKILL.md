@@ -94,7 +94,7 @@ propose deleting them.** Skip them in every phase.
 | Path | Owned by | Why |
 |---|---|---|
 | *(example)* `docs/api/AGENTS.md` | a codegen script | Generated from code; a test diffs it against fresh output, so hand-writing it breaks CI |
-| *(example)* any directory of `*.md` files that code loads as data (prompt files, seed content, fixtures) | the loader | An `AGENTS.md` placed there is read as data and can break the app at boot. Document the **parent** directory instead |
+| *(example)* any directory of `*.md` files that code loads as data (prompt files, seed content, fixtures) | the loader | An `AGENTS.md` placed there would be loaded as data along with the real files. Document the **parent** directory instead |
 
 Add a row here (never a marker inside the file) when a doc becomes code-generated: a marker
 written into a generated file is erased the next time its generator runs.

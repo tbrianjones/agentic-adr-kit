@@ -14,7 +14,7 @@ agent can check.
 
 | File | Topic | What it teaches |
 |---|---|---|
-| [E01](E01-postgres-data-architecture.md) | Postgres data architecture | Turning schema discipline into checkable rules: one migration head, no auto-create, expand/contract, natural keys from the source system |
+| [E01](E01-postgres-data-architecture.md) | Postgres data architecture | Turning schema discipline into checkable rules: one linear migration history, no auto-create, expand/contract, natural keys from the source system |
 | [E02](E02-frontend-stack-and-chosen-tools.md) | Frontend stack + Chosen Tools | The "one tool per category" table agents check before adding a library, and how to scope a narrow exception |
 | [E03](E03-logging-and-pii-scrubbing.md) | Logging and PII scrubbing | Allowlist over blocklist, scrub values not just field names, log exception structure instead of messages |
 | [E04](E04-raw-data-audit-trail-then-pipeline.md) | Raw data first, then pipeline | Store raw inputs before transforming, re-run transforms from raw, dedup on content not filename |

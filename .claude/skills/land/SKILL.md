@@ -13,7 +13,7 @@ The commit step. The executing agent makes no ad-hoc commits during development;
 
 `/land` does NOT redo work; it checks that it happened. If the executing agent followed the Post-Development Checklist, `/land` confirms and commits. If something was missed, `/land` reports the gap and offers to fix it.
 
-`allowed-tools` pre-approves only the git and `gh` commands listed there. Lint, typecheck and test commands ask for permission each time unless the repo's own settings allow them.
+`allowed-tools` pre-approves only the git and `gh` commands listed there. Lint, typecheck and test commands ask for permission each time unless the repo's own settings allow them. These grants assume the starter deny list (`templates/settings.example.json`) is merged into `.claude/settings.json`; without it, remove the `git push`, `git commit` and `gh pr create` grants from this skill's `allowed-tools` so each of those steps asks first.
 
 ## Arguments
 
@@ -65,8 +65,8 @@ These take seconds and catch the most common CI failures. Run them every time, e
 # Lint + typecheck on touched files (in Docker if that is your convention)
 #   e.g. npx eslint <touched files>; npx tsc --noEmit; ruff check <touched files>
 # Migration sanity, only if the diff adds a migration
-#   e.g. single head / no divergent migrations AFTER merging origin/{base} in,
-#   because a branch can be clean alone and fork once the base has moved on
+#   e.g. no conflicting or out-of-order migrations AFTER merging origin/{base} in,
+#   because a branch can be clean alone and conflict once the base has moved on
 # Test files in sanctioned locations only
 # Any repo-specific grep tripwire your CI history taught you
 ```
@@ -98,7 +98,7 @@ Any fast-gate failure **BLOCKS**: these are guaranteed CI failures. Offer to fix
 Lightweight, using `/adr-audit` logic:
 - Map changed files to applicable ADRs: the plan's Relevant ADRs, the touched areas' `AGENTS.md`, and `docs/adr/REGISTRY.md` titles and folders (rows: # | Folder | Title | Status); read the ADR files for their `- RULE:` lines
 - Spot-check the most critical `- RULE:` lines (auth on new routes, owner-key filtering, no personal data in logs, raw-before-transform in the pipeline, sanctioned API client in the frontend)
-- **Data architecture**: if a model or migration adds a user-settable field to a pipeline table (one rebuilt from raw files), WARN: "User data on pipeline table `{table}` is lost on regeneration. Move it to a user-data table linked by natural key."
+- **Data architecture**: if a model or migration adds a user-settable field to a table re-derived from an outside source, WARN: "User data on pipeline table `{table}` is lost on the next resync. Move it to a user-data table linked by natural key."
 - Not a deep audit.
 
 CRITICAL violations -> BLOCK with file paths and fixes. MODERATE/MINOR -> WARN and continue.
@@ -148,7 +148,7 @@ Default is no flag; add one only when the human decides (core ADR-004). If the d
 |------|---------|--------|
 | RED | Breaking: drop column/table, rename column/table, change column type, add NOT NULL to a column that has NULL rows. Data migration: backfill rows (UPDATE/DELETE/INSERT of existing data), restructure data across tables | BLOCK |
 | YELLOW | add a NOT NULL column with no default to an existing table, index created without a concurrent/online option on an existing table where your database supports one, new FK or check constraint on an existing table, any other raw SQL | WARN |
-| GREEN | Safe: add nullable column, add column with default, add table, add index (concurrently where your database supports it), insert seed data; also an empty merge migration | PASS |
+| GREEN | Safe: add nullable column, add column with default, add table, add index (concurrently where your database supports it), insert seed data | PASS |
 
 Take the highest tier per file. Print one line per migration with its reason.
 
@@ -187,7 +187,7 @@ Items the repo added to its own Landing Criteria are mapped to the closest check
 
 Split uncommitted and untracked files into (a) feature-related and (b) possibly unrelated. If (b) is non-empty, ask via `AskUserQuestion`: **Commit everything** / **Feature files only** / **Handle separately**.
 
-Never stage or commit a secret-looking file, whatever the answer: `.env`, `.env.*`, `*.pem`, `*.key`, or any file named `credentials*` or `secrets*`. If one is in the changed set, list it, leave it out of every option above (including **Commit everything**), and stop for the human to decide what to do with it.
+Never stage or commit a secret-looking file, whatever the answer: `.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `id_ed25519*`, `*.p12`, `*.pfx`, `*.keystore`, `.npmrc`, `.pypirc`, `*service-account*.json`, any file named `credentials*` or `secrets*`, or any other file that looks like it holds a secret. If one is in the changed set, list it, leave it out of every option above (including **Commit everything**), and stop for the human to decide what to do with it.
 
 ### Verification Summary
 

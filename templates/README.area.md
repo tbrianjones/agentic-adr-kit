@@ -27,22 +27,22 @@ subgraphs, error paths where they matter. Example below is a pipeline; replace i
 ```mermaid
 graph LR
     subgraph "External data source"
-        SRCAPI[Export API]
+        CAL[Calendar provider API]
     end
 
     subgraph "Ingestion"
-        FETCH[fetchExport job] -->|"raw CSV"| RAW[(object storage)]
-        RAW -->|"content hash dedup"| PARSE[parseExport]
-        PARSE -->|"valid rows"| LOAD[upsert loader]
-        PARSE -->|"rejects + reason"| LOG[structured log]
+        HOOK[calendarWebhook handler] -->|"raw payload"| RAW[(raw event store)]
+        RAW -->|"dedup on event id"| NORM[normalizeCalendarEvent]
+        NORM -->|"valid events"| LOAD[upsert loader]
+        NORM -->|"rejects + reason"| LOG[structured log]
     end
 
     subgraph "Postgres"
-        LOAD -->|"SQL, bound params"| PIPE[(pipeline tables: rebuildable)]
+        LOAD -->|"SQL, bound params"| PIPE[(synced tables: rebuildable)]
         USER[(user data tables: never rebuilt)]
     end
 
-    SRCAPI -->|"export file"| FETCH
+    CAL -->|"change notification"| HOOK
     PIPE ---|"joined by account_id + external_id"| USER
 ```
 

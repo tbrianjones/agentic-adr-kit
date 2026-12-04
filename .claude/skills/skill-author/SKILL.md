@@ -110,7 +110,7 @@ Source: [ADR-{id}: {title}](../../../docs/adr/{domain}/{file}.md)   (omit if han
 ````
 
 Body rules:
-- **Under ~500 lines.** Put long reference material (tables of codes, report field lists, rate cards) in a sibling file in the skill folder (e.g. `.claude/skills/{name}/reference.md`) and link it; it then costs context only when read.
+- **Under ~500 lines.** Put long reference material (tables of codes, API field lists, price tables) in a sibling file in the skill folder (e.g. `.claude/skills/{name}/reference.md`) and link it; it then costs context only when read.
 - **Reference ADRs, never duplicate them.** If the step is "follow the rule," link the rule.
 - **Exact commands, not descriptions of commands.** Show the code.
 - **Quarantine anything dated.** API limits, prices, version numbers, and thresholds go in ONE clearly bounded section, each with an as-of date and source. A number buried mid-prose goes stale silently.

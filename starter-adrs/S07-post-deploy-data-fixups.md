@@ -137,6 +137,6 @@ Keep each fixup under a soft time limit (for example 15 minutes; pick your own),
 - Fixup location: e.g. `src/db/fixups/` with a `registry.ts` exporting the ordered list.
 - Runner: e.g. `node dist/scripts/run-fixups.js` run as a one-off container task in the deploy workflow.
 - Deploy wiring: e.g. a GitHub Actions step between the migration step and the service rollout step.
-- Record table: e.g. created by your migration tool (Drizzle, Prisma, Knex, Alembic), never by the app at startup.
+- Record table: e.g. created by your migration tool (Drizzle, Prisma, Knex, Flyway), never by the app at startup.
 - Time ceiling: e.g. 15 minutes as a starting point; pick your own. Longer work goes to your job queue.
 - Commit unit: e.g. per customer account, or per month of imported data.

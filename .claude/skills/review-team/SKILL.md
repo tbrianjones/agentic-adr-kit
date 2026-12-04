@@ -77,7 +77,7 @@ Adjust the left column to your repo's layout.
 | data pipeline, ETL, sync jobs, feed ingestion | data-pipeline-specialist, data-compliance-attorney |
 | calendar provider, payment processor or SMS provider integration | domain-logic-reviewer, data-compliance-attorney, data-pipeline-specialist |
 | `*calculation*`, `*status*`, `*schedule*` | domain-logic-reviewer |
-| `*forecast*`, statistics, ML models | data-science-algorithm-specialist |
+| `*forecast*`, `*predict*`, `*model*`, statistics, ML models | data-science-algorithm-specialist |
 | database models, schema, migrations | technical-architect, performance-engineer, security-auditor |
 | services / business logic | performance-engineer, technical-architect |
 | queries, caching, list endpoints | performance-engineer |
