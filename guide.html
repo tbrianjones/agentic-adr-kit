@@ -1,0 +1,343 @@
+<title>Agentic ADR Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a field manual. One reading column, numbered pages that print as letter sheets, drawings inline. */
+:root {
+  --paper: #f6f8fa;
+  --sheet: #ffffff;
+  --ink: #17212b;
+  --muted: #55636f;
+  --rule: #d5dde4;
+  --accent: #1d5a86;
+  --accent-soft: #e3eef6;
+  --signal: #9a5b00;
+  --signal-soft: #fbf0dc;
+  --code-bg: #f1f4f7;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f151b; --sheet: #151d25; --ink: #e3e9ee; --muted: #9aa8b4; --rule: #2a3742;
+    --accent: #7db7e3; --accent-soft: #1b2e3d; --signal: #e8b25c; --signal-soft: #33281a; --code-bg: #1b252f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f151b; --sheet: #151d25; --ink: #e3e9ee; --muted: #9aa8b4; --rule: #2a3742;
+  --accent: #7db7e3; --accent-soft: #1b2e3d; --signal: #e8b25c; --signal-soft: #33281a; --code-bg: #1b252f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink); font-family: var(--body);
+  font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.page {
+  background: var(--sheet); max-width: 820px; margin: 0 auto 24px;
+  padding: 44px 52px; border: 1px solid var(--rule); border-radius: 4px;
+  display: flex; flex-direction: column; gap: 18px; min-width: 0;
+}
+.folio { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid var(--rule); padding-bottom: 8px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: 42px; font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: 25px; font-weight: 600; color: var(--accent); }
+h3 { font-size: 17px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.small { font-size: 13.5px; }
+.lede { font-size: 18px; line-height: 1.5; color: var(--ink); }
+.byline { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.muted { color: var(--muted); }
+code, .mono { font-family: var(--mono); font-size: .9em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 3px; }
+ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; max-width: 70ch; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid2 > *, .grid3 > * { min-width: 0; }
+.col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.idea { border-top: 3px solid var(--accent); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.idea .n { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: .08em; }
+.idea p { font-size: 14px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th { font-family: var(--display); font-weight: 600; text-align: left; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--rule); padding: 6px 10px 6px 0; }
+td { border-bottom: 1px solid var(--rule); padding: 7px 10px 7px 0; vertical-align: top; }
+td code { white-space: nowrap; }
+.group td:first-child { font-family: var(--display); font-weight: 600; color: var(--accent); white-space: nowrap; }
+tr.you td { background: var(--accent-soft); }
+.who { font-family: var(--mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.who.you { color: var(--accent); font-weight: 500; }
+.who.claude { color: var(--muted); }
+.diagram { overflow-x: auto; }
+.diagram svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.diagram svg text { font-family: var(--body); }
+.card { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px; padding: 14px 16px; font-family: var(--mono); font-size: 12.5px; line-height: 1.6; overflow-x: auto; white-space: pre; }
+.card .k { color: var(--accent); font-weight: 500; }
+.card .r { color: var(--signal); font-weight: 500; }
+.card .c { color: var(--muted); }
+.callout { background: var(--signal-soft); border-left: 4px solid var(--signal); padding: 12px 16px; border-radius: 0 4px 4px 0; display: flex; flex-direction: column; gap: 6px; }
+.callout h3 { color: var(--signal); }
+.install { border: 2px solid var(--accent); border-radius: 6px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; background: var(--sheet); }
+.install .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.prompt { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 4px; padding: 14px 16px; font-family: var(--mono); font-size: 14px; }
+.origin { background: var(--code-bg); border-radius: 4px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 20px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.stats > div { min-width: 0; }
+.stats b { display: block; font-family: var(--display); font-size: 24px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+@media (max-width: 640px) {
+  .page { padding: 24px 18px; }
+  h1 { font-size: 32px; }
+  .grid2, .grid3 { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; }
+}
+@page { size: letter; margin: 0.45in; }
+@media print {
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+    --paper: #fff; --sheet: #fff; --ink: #17212b; --muted: #55636f; --rule: #d5dde4;
+    --accent: #1d5a86; --accent-soft: #e3eef6; --signal: #9a5b00; --signal-soft: #fbf0dc; --code-bg: #f1f4f7;
+    color-scheme: light;
+  }
+  body { padding: 0; font-size: 11.5px; line-height: 1.42; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { border: 0; padding: 0; margin: 0; max-width: none; gap: 10px; break-after: page; }
+  .page:last-child { break-after: auto; }
+  h1 { font-size: 32px; } h2 { font-size: 18px; } h3 { font-size: 14px; } .lede { font-size: 14px; }
+  table { font-size: 10.5px; } th { font-size: 10.5px; padding: 3px 8px 3px 0; } td { padding: 4px 8px 4px 0; }
+  .card { font-size: 10px; padding: 9px 12px; line-height: 1.5; overflow: visible; }
+  .tree { font-size: 9.5px !important; }
+  .grid2 { gap: 14px; }
+  .idea p, .callout p { font-size: 11.5px; }
+  .prompt { font-size: 12.5px; padding: 10px 12px; }
+  .install { padding: 12px 16px; gap: 7px; }
+  .origin { padding: 12px 14px; gap: 8px; }
+  .stats b { font-size: 19px; }
+  .small { font-size: 11px !important; }
+  .callout, .install, .origin, .card { break-inside: avoid; }
+  .diagram svg { min-width: 0; }
+}
+</style>
+
+<!-- PAGE 1 -->
+<section class="page">
+  <div class="folio"><span>Agentic ADR Kit · v1</span><span>1 / 4</span></div>
+  <h1>Agentic ADR Kit</h1>
+  <p class="byline">TBJ · November 2026</p>
+
+  <div class="install">
+    <span class="eyebrow">All you need to do</span>
+    <p>Put this folder, named <code>agentic-adr-kit</code>, in your repo's root folder, open Claude Code in your repo, and give it this prompt:</p>
+    <div class="prompt">Read agentic-adr-kit/ADOPT.md and implement this standard and structure in my repo. Propose the plan first.</div>
+    <p class="small">Claude installs it, then runs it. Everything else in this guide is background: how the system works, why it is built this way, and what it takes to run at scale.</p>
+  </div>
+
+  <div class="origin">
+    <h3>Where this came from</h3>
+    <p class="small">This kit is adapted from the development system behind a large, professional multi-tenant B2B SaaS application with a full agentic intelligence layer: agents that can run and operate the entire application for customers. AI agents also write nearly all of its code, and humans own production.</p>
+    <div class="stats">
+      <div><b>2M+</b>lines of code and tests</div>
+      <div><b>45,000+</b>automated tests</div>
+      <div><b>100+</b>ADRs</div>
+      <div><b>200+</b>generated AGENTS.md files</div>
+      <div><b>1,000+</b>merged pull requests</div>
+      <div><b>~1 year</b>from first commit</div>
+    </div>
+    <p class="small">At this size, nobody can hold every decision in their head. The system holds them, and agents follow them.</p>
+  </div>
+
+  <h2>The problem it solves</h2>
+  <ul>
+    <li><strong>Agents see what the code does, not why.</strong> Without the reason, an agent will happily "simplify" a boundary you built on purpose.</li>
+    <li><strong>Docs drift.</strong> Hand-written READMEs and agent instruction files go stale within weeks, and agents trust them anyway.</li>
+    <li><strong>Every session starts from zero.</strong> Planning, review and testing habits live in someone's head instead of in the repo.</li>
+  </ul>
+</section>
+
+<!-- PAGE 2 -->
+<section class="page">
+  <div class="folio"><span>Agentic ADR Kit · v1</span><span>2 / 4</span></div>
+  <h2>How it works</h2>
+  <div class="diagram" role="img" aria-label="The loop: decide in an ADR, generate agent docs, plan, build and review, land, and return to the ADR when a decision changes.">
+    <svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+      </defs>
+      <g font-size="13">
+        <rect x="4" y="20" width="132" height="78" rx="4" fill="var(--accent)" />
+        <text x="70" y="48" text-anchor="middle" fill="var(--sheet)" font-weight="600" font-size="15">1 · Decide</text>
+        <text x="70" y="68" text-anchor="middle" fill="var(--sheet)" font-size="12">Claude proposes an</text>
+        <text x="70" y="84" text-anchor="middle" fill="var(--sheet)" font-size="12">ADR, you approve</text>
+
+        <rect x="160" y="20" width="132" height="78" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+        <text x="226" y="48" text-anchor="middle" fill="var(--ink)" font-weight="600" font-size="15">2 · Generate</text>
+        <text x="226" y="68" text-anchor="middle" fill="var(--muted)" font-size="12">AGENTS.md per folder,</text>
+        <text x="226" y="84" text-anchor="middle" fill="var(--muted)" font-size="12">and skills</text>
+
+        <rect x="316" y="20" width="132" height="78" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+        <text x="382" y="48" text-anchor="middle" fill="var(--ink)" font-weight="600" font-size="15">3 · Plan</text>
+        <text x="382" y="68" text-anchor="middle" fill="var(--muted)" font-size="12">Ideate, then harden,</text>
+        <text x="382" y="84" text-anchor="middle" fill="var(--muted)" font-size="12">checked against ADRs</text>
+
+        <rect x="472" y="20" width="132" height="78" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+        <text x="538" y="48" text-anchor="middle" fill="var(--ink)" font-weight="600" font-size="15">4 · Build</text>
+        <text x="538" y="68" text-anchor="middle" fill="var(--muted)" font-size="12">Agents code, a team</text>
+        <text x="538" y="84" text-anchor="middle" fill="var(--muted)" font-size="12">of reviewers checks</text>
+
+        <rect x="628" y="20" width="128" height="78" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+        <text x="692" y="48" text-anchor="middle" fill="var(--ink)" font-weight="600" font-size="15">5 · Land</text>
+        <text x="692" y="68" text-anchor="middle" fill="var(--muted)" font-size="12">Verify the checklist,</text>
+        <text x="692" y="84" text-anchor="middle" fill="var(--muted)" font-size="12">capture the plan, PR</text>
+      </g>
+      <g stroke="var(--accent)" stroke-width="2" fill="none">
+        <line x1="137" y1="59" x2="157" y2="59" marker-end="url(#ah)"/>
+        <line x1="293" y1="59" x2="313" y2="59" marker-end="url(#ah)"/>
+        <line x1="449" y1="59" x2="469" y2="59" marker-end="url(#ah)"/>
+        <line x1="605" y1="59" x2="625" y2="59" marker-end="url(#ah)"/>
+        <path d="M692,100 C692,160 70,160 70,104" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+      </g>
+      <rect x="230" y="140" width="300" height="34" rx="4" fill="var(--sheet)"/>
+      <text x="380" y="156" text-anchor="middle" fill="var(--signal)" font-size="12.5" font-weight="600">Every cycle: new decisions become ADRs, old ones get updated.</text>
+      <text x="380" y="172" text-anchor="middle" fill="var(--muted)" font-size="11.5">Then the docs regenerate, with any hand edits as input.</text>
+    </svg>
+  </div>
+
+  <div class="grid3">
+    <div class="idea"><span class="n">IDEA 1</span><h3>ADRs carry Agent Rules</h3><p>Every decision record ends with short <code>RULE:</code> lines an agent can follow. The why travels with the what.</p></div>
+    <div class="idea"><span class="n">IDEA 2</span><h3>Agent docs are generated</h3><p>ADRs are the source. Folder-level AGENTS.md files and skills are rebuilt from ADRs plus the real code.</p></div>
+    <div class="idea"><span class="n">IDEA 3</span><h3>Overrides are loud</h3><p>Breaking an ADR is allowed, never silent: flagged in planning, recorded in the plan, and the ADR is edited in the same PR.</p></div>
+  </div>
+
+  <div class="callout">
+    <h3>ADRs are written while you build, by Claude</h3>
+    <ul class="small">
+      <li><strong>They are the most important output of every development cycle.</strong> Each feature either creates an ADR or updates one, in the same PR as the code.</li>
+      <li><strong>Claude proposes them.</strong> You can suggest one any time, but past a few dozen ADRs nobody remembers what exists. Claude checks the registry, finds the ones that apply, and suggests new ones only for real decisions, never for routine work.</li>
+      <li><strong>The best ADR comes out of the conversation where the decision was made.</strong> That is where the subtle reasons live. ADRs reverse-engineered from an existing codebase capture what was built but miss why. If you already have a large codebase, backfill a core set, then let each new feature conversation fill in the reasons.</li>
+    </ul>
+  </div>
+
+  <h2>What an ADR looks like</h2>
+  <div class="card"><span class="c">---</span>
+<span class="k">id:</span> 021        <span class="k">title:</span> Raw imports are stored before any transform
+<span class="k">status:</span> Accepted   <span class="k">tags:</span> [pipeline, audit]
+<span class="c">---</span>
+<span class="k"># Context</span>             <span class="c">What forces are at play?</span>
+<span class="k"># Decision Drivers</span>    <span class="c">What the choice must satisfy</span>
+<span class="k"># Decision</span>            <span class="c">What we do</span>
+<span class="k"># Alternatives</span>        <span class="c">What we rejected, and why</span>
+<span class="k"># Consequences</span>        <span class="c">What gets easier, what gets harder</span>
+<span class="k"># Agent Rules</span>
+<span class="r">- RULE:</span> Write every imported file to raw storage before parsing it
+<span class="r">- RULE:</span> Dedupe on content hash, never on filename
+<span class="k"># Generated Skills</span>    <span class="c">Optional: a step-by-step workflow this ADR wants built</span></div>
+</section>
+
+<!-- PAGE 3 -->
+<section class="page">
+  <div class="folio"><span>Agentic ADR Kit · v1</span><span>3 / 4</span></div>
+  <h2>What you actually run</h2>
+  <p>You start almost everything with <code>/plan-ideate</code>. Claude calls the rest itself at the right moment: it hardens the plan before any code is written, runs the reviewers, writes the ADRs, and opens a PR for you to merge. You can call any skill by name. "Harden it" is a good habit before development starts.</p>
+  <div class="tablewrap"><table class="group">
+    <tr><th>Group</th><th>Skill</th><th>Who runs it</th><th>What it does</th></tr>
+    <tr class="you"><td>Plan</td><td><code>/plan-ideate</code></td><td><span class="who you">You</span></td><td>Asks questions until the problem is clear, checks the idea against every relevant ADR and the Chosen Tools list, then writes the plan.</td></tr>
+    <tr><td></td><td><code>/plan-harden</code></td><td><span class="who claude">Claude</span></td><td>Fills in what a plan is missing: deploy safety, tests, ADR updates, the post-dev checklist. Runs before development.</td></tr>
+    <tr><td></td><td><code>/plan-capture</code></td><td><span class="who claude">Claude</span></td><td>Updates the plan with what was actually built, refreshes its quick-start section for the next agent, and moves it to <code>archived/</code>.</td></tr>
+    <tr><td>ADR</td><td><code>/adr-create</code></td><td><span class="who claude">Claude</span></td><td>Writes a new ADR, verifies its claims against the code, and claims a number from the registry.</td></tr>
+    <tr><td></td><td><code>/adr-update</code></td><td><span class="who claude">Claude</span></td><td>Updates, supersedes or deprecates an existing ADR.</td></tr>
+    <tr><td></td><td><code>/adr-audit</code></td><td><span class="who claude">Claude</span></td><td>Checks a branch's changes against every ADR that applies.</td></tr>
+    <tr><td></td><td><code>/adr-rules-audit</code></td><td><span class="who you">You, occasionally</span></td><td>Makes all Agent Rules specific and actionable, and removes duplicates.</td></tr>
+    <tr class="you"><td>Docs</td><td><code>/docs-generate</code></td><td><span class="who you">You, now and then</span></td><td>Rebuilds AGENTS.md, README.md and skills from ADRs and code: plan, generate, review, harmonize. Only changed areas by default.</td></tr>
+    <tr><td></td><td><code>/docs-harmonize</code></td><td><span class="who claude">Inside /docs-generate</span></td><td>Removes duplication between parent and child docs. You can also run it on its own.</td></tr>
+    <tr><td>Review</td><td><code>/review-team</code></td><td><span class="who claude">Claude</span></td><td>Runs the relevant specialist reviewers in parallel, then a contrarian pass that challenges their findings.</td></tr>
+    <tr><td>Build</td><td><code>/land</code></td><td><span class="who claude">Claude</span></td><td>Confirms the checklist really happened, blocks if an override or a planned ADR change is missing, commits, and opens a PR into your integration branch. You merge it. Never production.</td></tr>
+    <tr><td></td><td><code>/skill-author</code></td><td><span class="who claude">Claude</span></td><td>Writes a new skill to the standard, so your own procedures join the system.</td></tr>
+  </table></div>
+  <p class="muted small">Behind these skills: 9 helper agents that write and review the docs, and 22 specialist reviewers, covering architecture, security, data pipelines, data science, domain logic, privacy and compliance, performance, QA, SRE, UX, product and finance.</p>
+
+  <div class="callout">
+    <h3>Your one maintenance job: regenerate the docs</h3>
+    <p>Run <code>/docs-generate</code> every few weeks, or after a big batch of work. It only rebuilds what changed, and defaults to a full rebuild once the last one is 30 days old. The kit includes a CI check that fails the build when the docs are more than 30 days old, so you won't forget.</p>
+  </div>
+</section>
+
+<!-- PAGE 4 -->
+<section class="page">
+  <div class="folio"><span>Agentic ADR Kit · v1</span><span>4 / 4</span></div>
+  <div class="grid2">
+    <div class="col">
+      <h2>Where things live</h2>
+      <div class="card tree" style="font-size:12px">repo/
+├── CLAUDE.md          <span class="c">just "@AGENTS.md"</span>
+├── AGENTS.md          <span class="c">rules for every task</span>
+├── docs/
+│   ├── adr/
+│   │   ├── REGISTRY.md   <span class="c">ADR numbers</span>
+│   │   └── {domain}/NNN-title.md
+│   ├── templates/      <span class="c">ADR + plan shapes</span>
+│   ├── developer/{you}/
+│   │   ├── active/     <span class="c">plans in flight</span>
+│   │   └── archived/   <span class="c">history only</span>
+│   └── reference/
+├── src/api/
+│   ├── AGENTS.md      <span class="c">rules for this folder</span>
+│   └── README.md      <span class="c">for humans</span>
+└── .claude/
+    ├── skills/        <span class="c">workflows</span>
+    └── agents/        <span class="c">helpers + reviewers</span></div>
+    </div>
+    <div class="col">
+      <h3>How much agents trust each folder</h3>
+      <div class="tablewrap"><table>
+        <tr><th>Folder</th><th>Treated as</th></tr>
+        <tr><td><code>docs/adr/</code></td><td><strong>Source of truth.</strong> Always follow.</td></tr>
+        <tr><td><code>AGENTS.md</code></td><td>Generated from ADRs + code. Loads automatically in each folder.</td></tr>
+        <tr><td><code>developer/*/active/</code></td><td>Current, may drift. Check against code.</td></tr>
+        <tr><td><code>reference/</code></td><td>Usually right. Verify if critical.</td></tr>
+        <tr><td><code>developer/*/archived/</code></td><td><strong>History only.</strong> Never instructions.</td></tr>
+      </table></div>
+      <h3>Why AGENTS.md, not CLAUDE.md</h3>
+      <p class="small">AGENTS.md is the shared standard that Codex, Copilot, Gemini and Cursor read. Each CLAUDE.md holds one line, <code>@AGENTS.md</code>, so Claude Code loads the same rules. Each rule is written once and every tool reads it.</p>
+    </div>
+  </div>
+
+  <h2>Rules that keep it healthy</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Rule</th><th>Why it exists</th></tr>
+    <tr><td>Claim ADR numbers in <code>REGISTRY.md</code>, checked in CI</td><td>Developers on parallel branches each take the same "next" number, and nothing notices until the references are tangled.</td></tr>
+    <tr><td>Skills are procedures only. Reference rules go in AGENTS.md</td><td>Agents often skip loading a skill. AGENTS.md loads on its own when they enter a folder.</td></tr>
+    <tr><td>Root AGENTS.md about 300 lines, folders about 200</td><td>Past roughly 200 lines, agents start dropping instructions. The limit is a warning, never a reason to delete content.</td></tr>
+    <tr><td>Regenerate docs, don't just patch them</td><td>Agents may fix an AGENTS.md by hand, but patches alone drift. Generation reads the current docs, hand edits included, and writes them fresh.</td></tr>
+    <tr><td>A few security rules repeat in deep folders</td><td>Long sessions compress context. The rules that matter most are repeated so they survive.</td></tr>
+  </table></div>
+
+  <div class="grid2">
+    <div class="col">
+      <h2>What Claude does when it installs</h2>
+      <ul class="small">
+        <li>Surveys your repo: stack, folders, existing docs, CI.</li>
+        <li>Proposes an install plan and waits for your yes.</li>
+        <li>Installs the 4 core ADRs, the registry, the root AGENTS.md, the skills and agents.</li>
+        <li>Fills in the "stack profile" slots for your stack.</li>
+        <li>Proposes which starter ADRs fit, and rewrites each one to match your repo before you accept it.</li>
+        <li>Proposes your first ADRs from decisions already in the code, and asks you for the reasons behind them.</li>
+        <li>Adds the two CI checks: ADR numbering and docs freshness.</li>
+        <li>Proposes the starter deny list and branch protection, and adds them with your yes.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h2>What's in the folder</h2>
+      <ul class="small">
+        <li><code>ADOPT.md</code>: install steps for the agent</li>
+        <li><code>core-adrs/</code>: the 4 ADRs that define this system, adopted as your 001 to 004</li>
+        <li><code>starter-adrs/</code>: 9 ready-made decisions Claude installs and customizes: telemetry, product analytics, monitoring, testing, CI/CD, Docker dev, data fixups, change log, security scanning</li>
+        <li><code>example-adrs/</code>: 7 example ADRs to learn the shape from: Postgres, frontend stack, logging and PII, raw-data pipeline, third-party APIs, retries and rate limits, agent honesty</li>
+        <li><code>templates/</code>: ADR, registry, AGENTS.md, README, plan, starter deny list</li>
+        <li><code>.claude/</code>: 12 skills, 9 helper agents, 22 reviewers</li>
+        <li><code>scripts/</code>: the two CI checks</li>
+      </ul>
+    </div>
+  </div>
+</section>

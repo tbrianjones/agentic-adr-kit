@@ -1,0 +1,35 @@
+# ADR numbering check (core ADR-003).
+#
+# Install: copy scripts/check_adr_numbering.py to your repo's scripts/ folder, then
+# either save this file as .github/workflows/adr-numbering.yml, or paste the
+# `check-adr-numbering` job into your existing CI workflow's `jobs:` block.
+#
+# Do NOT add a `paths-ignore` for docs/** or *.md, and do NOT gate this job behind
+# a "skip docs-only changes" filter. A PR that adds only a colliding ADR changes
+# nothing else, so a docs-gated check never fires on the exact case it exists for.
+#
+# If you have a required "all checks passed" aggregator job, add
+# check-adr-numbering to its `needs:` list. Mark it required in branch protection.
+
+name: ADR numbering
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check-adr-numbering:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      # Standard library only: no pip install step needed.
+      - name: ADR numbering check
+        run: python scripts/check_adr_numbering.py
